@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX FITNESS — Фитнес Клуб</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #161622;
+    --border: #252535;
+    --accent: #e8ff00;
+    --accent2: #ff3d5a;
+    --accent3: #00e5ff;
+    --text: #f0f0f5;
+    --muted: #6b6b85;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Syne', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  /* CURSOR - enabled only on desktop */
+  @media (pointer: fine) {
+    body { cursor: none; }
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transition: transform 0.1s;
+      mix-blend-mode: difference;
+    }
+    .cursor-trail {
+      width: 32px; height: 32px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transition: left 0.12s ease, top 0.12s ease;
+      opacity: 0.5;
+    }
+  }
+  @media (pointer: coarse) {
+    .cursor, .cursor-trail { display: none !important; }
+  }
+
+  /* NOISE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem; letter-spacing: 3px;
+    color: var(--accent);
+    z-index: 102;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    color: var(--muted); text-decoration: none;
+    letter-spacing: 2px; text-transform: uppercase;
+    transition: color 0.2s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--accent); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--accent);
+    color: var(--accent); text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent); color: #000; }
+
+  /* BURGER MENU BUTTON */
+  .burger-btn {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 102;
+    padding: 4px;
+  }
+  .burger-btn span {
+    display: block;
+    width: 28px;
+    height: 2px;
+    background-color: var(--text);
+    transition: transform 0.3s, opacity 0.3s, background-color 0.3s;
+  }
+  .burger-btn.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); background-color: var(--accent); }
+  .burger-btn.active span:nth-child(2) { opacity: 0; }
+  .burger-btn.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); background-color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 3rem 3rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 800px; }
+  .hero-tag {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--accent); letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before { content: ''; width: 40px; height: 1px; background: var(--accent); }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.9; letter-spacing: 4px; margin-bottom: 2rem;
+  }
+  h1 .accent-word { color: var(--accent); display: block; }
+  h1 .stroke-word {
+    -webkit-text-stroke: 1px var(--text);
+    color: transparent; display: block;
+  }
+  .hero-desc {
+    font-size: 1rem; color: var(--muted);
+    max-width: 500px; line-height: 1.7; margin-bottom: 2.5rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; margin-bottom: 4rem; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.9rem 2.2rem; text-decoration: none;
+    background: var(--accent); color: #000;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232,255,0,0.3); }
+  .btn-ghost {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.9rem 2.2rem; text-decoration: none;
+    border: 1px solid var(--border); color: var(--muted);
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+  .hero-stats { display: flex; gap: 3rem; font-family: var(--font-mono); flex-wrap: wrap; }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num { font-size: 2rem; color: var(--accent); font-weight: 500; }
+  .stat-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    position: absolute; right: 3rem; top: 50%;
+    transform: translateY(-50%); width: 380px; z-index: 2;
+  }
+  .hero-orb {
+    width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(232,255,0,0.15), rgba(0,229,255,0.05) 50%, transparent 70%);
+    border: 1px solid rgba(232,255,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; animation: orbPulse 4s ease-in-out infinite;
+    font-size: 6rem;
+    filter: drop-shadow(0 0 20px var(--accent));
+  }
+  @keyframes orbPulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(232,255,0,0.1), inset 0 0 40px rgba(232,255,0,0.05); }
+    50% { box-shadow: 0 0 80px rgba(232,255,0,0.2), inset 0 0 60px rgba(232,255,0,0.1); }
+  }
+  .orb-ring {
+    position: absolute; border-radius: 50%; border: 1px solid;
+    animation: spin linear infinite;
+  }
+  .orb-ring:nth-child(1) { width: 360px; height: 360px; border-color: rgba(232,255,0,0.1); animation-duration: 12s; }
+  .orb-ring:nth-child(2) { width: 410px; height: 410px; border-color: rgba(0,229,255,0.06); animation-duration: 20s; animation-direction: reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ABOUT */
+  #about { padding: 6rem 3rem; background: var(--surface); }
+  .section-label {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--accent); letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-label::before { content: '//'; opacity: 0.5; }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: 3px; margin-bottom: 3rem; line-height: 1;
+  }
+  h2 em { color: var(--accent); font-style: normal; }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .about-text p {
+    color: var(--muted); line-height: 1.8; font-size: 0.95rem; margin-bottom: 1.2rem;
+  }
+  .about-text p strong { color: var(--text); }
+  .about-features { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+  .about-feat {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--card);
+    transition: border-color 0.3s;
+  }
+  .about-feat:hover { border-color: rgba(232,255,0,0.3); }
+  .feat-icon { font-size: 1.4rem; }
+  .feat-text { font-size: 0.88rem; color: var(--muted); }
+  .feat-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .about-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .about-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 2rem 1.5rem; text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .about-card:hover { border-color: rgba(232,255,0,0.3); transform: translateY(-4px); }
+  .about-card:nth-child(2) { margin-top: 1.5rem; }
+  .about-card:nth-child(4) { margin-top: -1.5rem; }
+  .about-card-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .about-card-title { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.4rem; }
+  .about-card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* SCHEDULE */
+  #schedule { padding: 6rem 3rem; background: var(--bg); }
+  .schedule-tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem; overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .schedule-tabs::-webkit-scrollbar { display: none; }
+  .sched-tab {
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
+    padding: 0.7rem 1.4rem; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap; letter-spacing: 1px;
+    background: none; border-top: none; border-left: none; border-right: none;
+    text-transform: uppercase;
+  }
+  .sched-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .sched-tab:hover { color: var(--text); }
+  .sched-panel { display: none; }
+  .sched-panel.active { display: block; }
+  .schedule-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;
+  }
+  .sched-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.4rem; transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .sched-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .sched-card:hover::before { transform: scaleX(1); }
+  .sched-card:hover { border-color: rgba(232,255,0,0.25); box-shadow: 0 4px 24px rgba(232,255,0,0.07); }
+  .sched-card.intense::before { background: var(--accent2); }
+  .sched-card.intense:hover { border-color: rgba(255,61,90,0.25); }
+  .sched-card.relax::before { background: var(--accent3); }
+  .sched-card.relax:hover { border-color: rgba(0,229,255,0.25); }
+  .sched-time {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--muted); letter-spacing: 2px; margin-bottom: 0.6rem;
+  }
+  .sched-name {
+    font-family: var(--font-display); font-size: 1.3rem;
+    letter-spacing: 2px; margin-bottom: 0.4rem;
+  }
+  .sched-trainer {
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem;
+  }
+  .sched-meta { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .sched-tag {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    padding: 2px 7px; border-radius: 3px;
+    background: rgba(232,255,0,0.1); color: var(--accent);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .sched-tag.t-red { background: rgba(255,61,90,0.12); color: var(--accent2); }
+  .sched-tag.t-blue { background: rgba(0,229,255,0.1); color: var(--accent3); }
+
+  /* TRAINERS */
+  #trainers { padding: 6rem 3rem; background: var(--surface); }
+  .trainers-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;
+  }
+  .trainer-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; transition: border-color 0.3s, transform 0.3s;
+  }
+  .trainer-card:hover { border-color: rgba(232,255,0,0.3); transform: translateY(-6px); }
+  .trainer-avatar {
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--card) 0%, rgba(232,255,0,0.06) 100%);
+  }
+  .trainer-card:nth-child(2) .trainer-avatar { background: linear-gradient(135deg, var(--card) 0%, rgba(0,229,255,0.06) 100%); }
+  .trainer-card:nth-child(3) .trainer-avatar { background: linear-gradient(135deg, var(--card) 0%, rgba(255,61,90,0.06) 100%); }
+  .trainer-card:nth-child(4) .trainer-avatar { background: linear-gradient(135deg, var(--card) 0%, rgba(232,255,0,0.08) 100%); }
+  .trainer-info { padding: 1.5rem; }
+  .trainer-name { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 2px; margin-bottom: 0.3rem; }
+  .trainer-spec { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .trainer-bio { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+  .trainer-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .trainer-tag {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    padding: 3px 8px; border-radius: 3px;
+    border: 1px solid var(--border); color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .trainer-exp { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); margin-top: 1rem; }
+  .trainer-exp span { color: var(--accent); }
+
+  /* PRICING */
+  #pricing { padding: 6rem 3rem; background: var(--bg); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;
+    max-width: 1000px;
+  }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 2.5rem 2rem; position: relative; transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .price-card:hover { border-color: rgba(232,255,0,0.25); box-shadow: 0 8px 40px rgba(232,255,0,0.06); }
+  .price-card.featured {
+    border-color: var(--accent);
+    box-shadow: 0 0 40px rgba(232,255,0,0.12);
+  }
+  .price-card.featured::before {
+    content: 'ХИТ';
+    position: absolute; top: -1px; right: 2rem;
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 2px;
+    background: var(--accent); color: #000;
+    padding: 4px 10px;
+  }
+  .price-plan { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .price-name { font-family: var(--font-display); font-size: 2rem; letter-spacing: 2px; margin-bottom: 1.5rem; }
+  .price-amount {
+    display: flex; align-items: baseline; gap: 0.3rem;
+    margin-bottom: 0.3rem;
+  }
+  .price-num { font-family: var(--font-display); font-size: 3.5rem; color: var(--accent); line-height: 1; }
+  .price-cur { font-family: var(--font-mono); font-size: 1rem; color: var(--muted); }
+  .price-period { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; margin-bottom: 2rem; }
+  .price-divider { width: 100%; height: 1px; background: var(--border); margin-bottom: 1.5rem; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 2rem; }
+  .price-features li {
+    font-size: 0.85rem; color: var(--muted);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .price-features li::before { content: '✓'; color: var(--accent); font-family: var(--font-mono); }
+  .price-features li.off { opacity: 0.35; }
+  .price-features li.off::before { content: '×'; color: var(--muted); }
+  .price-btn {
+    display: block; text-align: center; text-decoration: none;
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.9rem;
+    border: 1px solid var(--border); color: var(--muted);
+    transition: all 0.2s;
+  }
+  .price-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .price-card.featured .price-btn { background: var(--accent); color: #000; border-color: var(--accent); }
+  .price-card.featured .price-btn:hover { box-shadow: 0 4px 20px rgba(232,255,0,0.3); }
+
+  /* GALLERY / CONTACT */
+  #gallery { padding: 6rem 3rem; background: var(--surface); }
+  .gallery-intro {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    margin-bottom: 3rem; align-items: start;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 180px);
+    gap: 0.8rem; margin-bottom: 4rem;
+  }
+  .gallery-item {
+    border-radius: 8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; border: 1px solid var(--border);
+    background: var(--card); transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+  }
+  .gallery-item::after {
+    content: attr(data-label);
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 0.6rem 0.8rem;
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase;
+    background: linear-gradient(transparent, rgba(10,10,15,0.9));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .gallery-item:hover { border-color: rgba(232,255,0,0.25); transform: scale(1.02); }
+  .gallery-item:hover::after { opacity: 1; }
+  .gallery-item.span2 { grid-column: span 2; }
+  .gi-1 { background: linear-gradient(135deg, #1a1a2e, rgba(232,255,0,0.08)); }
+  .gi-2 { background: linear-gradient(135deg, #1a1a2e, rgba(0,229,255,0.08)); }
+  .gi-3 { background: linear-gradient(135deg, #1a1a2e, rgba(255,61,90,0.08)); }
+  .gi-4 { background: linear-gradient(135deg, #1a1a2e, rgba(232,255,0,0.05)); }
+  .gi-5 { background: linear-gradient(135deg, #1a1a2e, rgba(0,229,255,0.05)); }
+
+  /* CONTACT */
+  #contact { padding: 6rem 3rem; background: var(--bg); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1.2rem; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); transition: border-color 0.3s;
+  }
+  .contact-item:hover { border-color: rgba(232,255,0,0.25); }
+  .contact-icon { font-size: 1.4rem; }
+  .contact-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .contact-val { font-size: 0.9rem; color: var(--text); }
+  .contact-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .form-input, .form-textarea {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-body); font-size: 0.88rem;
+    padding: 0.8rem 1rem; border-radius: 6px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-submit {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 1rem 2rem; background: var(--accent); color: #000;
+    border: none; transition: box-shadow 0.2s, transform 0.2s;
+    border-radius: 4px;
+    width: 100%;
+  }
+  .form-submit:hover { box-shadow: 0 6px 24px rgba(232,255,0,0.3); transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo { font-family: var(--font-display); font-size: 1.4rem; letter-spacing: 3px; color: var(--accent); }
+  .footer-logo span { color: var(--muted); }
+  .footer-info { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 1px; text-align: right; line-height: 1.8; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* RESPONSIVE DESIGN */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      height: 100vh;
+      background: rgba(10,10,15,0.98);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 101;
+    }
+    .nav-links.active {
+      right: 0;
+    }
+    .nav-links a {
+      font-size: 1.2rem;
+    }
+    .nav-cta { display: none; }
+    .burger-btn { display: flex; }
+
+    #hero { padding: 100px 1.5rem 2rem; }
+    .hero-visual { display: none; }
+    h1 { font-size: clamp(3rem, 12vw, 6rem); }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .contact-grid, .gallery-intro { grid-template-columns: 1fr; gap: 2rem; }
+    
+    .about-card:nth-child(2) { margin-top: 0; }
+    .about-card:nth-child(4) { margin-top: 0; }
+    
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 0.5rem; }
+    .gallery-item { height: 140px; font-size: 2rem; }
+    .gallery-item::after { opacity: 1; background: rgba(10,10,15,0.6); }
+    .gallery-item.span2 { grid-column: span 2; }
+    
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; gap: 1.5rem; }
+    .footer-info { text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item.span2 { grid-column: span 1; }
+    .hero-stats { gap: 1.5rem 2rem; }
+    .stat-num { font-size: 1.6rem; }
+    h2 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<nav>
+  <div class="nav-logo">APEX<span>FIT</span></div>
+  <div class="nav-links" id="navLinks">
+    <a href="#about">О клубе</a>
+    <a href="#schedule">Расписание</a>
+    <a href="#trainers">Тренеры</a>
+    <a href="#pricing">Абонементы</a>
+    <a href="#contact">Контакты</a>
+  </div>
+  <a href="#pricing" class="nav-cta">Записаться</a>
+  <button class="burger-btn" id="burgerBtn" aria-label="Открыть меню">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Фитнес клуб премиум класса</div>
+    <h1>
+      <span class="accent-word">APEX</span>
+      <span class="stroke-word">FITNESS</span>
+    </h1>
+    <p class="hero-desc">Достигай своего предела. Современное оборудование, профессиональные тренеры и программы, разработанные именно для тебя.</p>
+    <div class="hero-btns">
+      <a href="#pricing" class="btn-primary">Начать сейчас</a>
+      <a href="#schedule" class="btn-ghost">Расписание</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">12+</span>
+        <span class="stat-label">Лет работы</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">3200</span>
+        <span class="stat-label">Участников</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">48</span>
+        <span class="stat-label">Тренировок в нед.</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">18</span>
+        <span class="stat-label">Тренеров</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-orb">
+      <div class="orb-ring"></div>
+      <div class="orb-ring"></div>
+      🏋️
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-label">01 — О клубе</div>
+  <h2>Место, где рождаются <em>результаты</em></h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p><strong>APEX FITNESS</strong> — это не просто спортзал. Это экосистема для трансформации, где каждый элемент продуман до мельчайших деталей: от планировки залов до персональных программ питания.</p>
+      <p>Мы работаем с 2012 года и за это время помогли более <strong>3000 клиентам</strong> изменить своё тело и качество жизни. Наш подход — сочетание научно обоснованных методик и индивидуального внимания к каждому.</p>
+      <div class="about-features">
+        <div class="about-feat reveal">
+          <div class="feat-icon">🏆</div>
+          <div class="feat-text">
+            <strong>Лучший клуб Москвы 2023</strong>
+            По версии FitAward — независимой премии фитнес-индустрии
+          </div>
+        </div>
+        <div class="about-feat reveal">
+          <div class="feat-icon">⚡</div>
+          <div class="feat-text">
+            <strong>Работаем 24/7</strong>
+            Открыты круглосуточно, без выходных и праздников
+          </div>
+        </div>
+        <div class="about-feat reveal">
+          <div class="feat-icon">📱</div>
+          <div class="feat-text">
+            <strong>Мобильное приложение</strong>
+            Онлайн-запись, прогресс и личный тренер в смартфоне
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="about-card reveal">
+        <div class="about-card-icon">🏊</div>
+        <div class="about-card-title">Бассейн</div>
+        <div class="about-card-desc">25-метровый олимпийский бассейн с подогревом</div>
+      </div>
+      <div class="about-card reveal">
+        <div class="about-card-icon">💪</div>
+        <div class="about-card-title">Силовой зал</div>
+        <div class="about-card-desc">Более 200 единиц профессионального оборудования</div>
+      </div>
+      <div class="about-card reveal">
+        <div class="about-card-icon">🧘</div>
+        <div class="about-card-title">Студия йоги</div>
+        <div class="about-card-desc">Специализированный зал для практик и медитации</div>
+      </div>
+      <div class="about-card reveal">
+        <div class="about-card-icon">🥤</div>
+        <div class="about-card-title">Фитнес-бар</div>
+        <div class="about-card-desc">Протеиновые коктейли, смузи и здоровое питание</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="schedule">
+  <div class="section-label">02 — Занятия</div>
+  <h2>Расписание <em>тренировок</em></h2>
+  <div class="schedule-tabs">
+    <button class="sched-tab active" onclick="switchSched('mon',this)">Пн</button>
+    <button class="sched-tab" onclick="switchSched('tue',this)">Вт</button>
+    <button class="sched-tab" onclick="switchSched('wed',this)">Ср</button>
+    <button class="sched-tab" onclick="switchSched('thu',this)">Чт</button>
+    <button class="sched-tab" onclick="switchSched('fri',this)">Пт</button>
+    <button class="sched-tab" onclick="switchSched('sat',this)">Сб</button>
+    <button class="sched-tab" onclick="switchSched('sun',this)">Вс</button>
+  </div>
+
+  <div id="sched-mon" class="sched-panel active">
+    <div class="schedule-grid">
+      <div class="sched-card relax reveal">
+        <div class="sched-time">07:00 – 08:00</div>
+        <div class="sched-name">Йога</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Расслабление</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">08:30 – 09:30</div>
+        <div class="sched-name">HIIT</div>
+        <div class="sched-trainer">Дмитрий Волков</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Кардио</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">10:00 – 11:00</div>
+        <div class="sched-name">Пилатес</div>
+        <div class="sched-trainer">Мария Громова</div>
+        <div class="sched-meta"><span class="sched-tag">Растяжка</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">12:00 – 13:00</div>
+        <div class="sched-name">Кроссфит</div>
+        <div class="sched-trainer">Игорь Петров</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Сила</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">17:00 – 18:00</div>
+        <div class="sched-name">Зумба</div>
+        <div class="sched-trainer">Наталья Лисова</div>
+        <div class="sched-meta"><span class="sched-tag">Танец</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">19:00 – 20:00</div>
+        <div class="sched-name">Бокс</div>
+        <div class="sched-trainer">Алексей Цой</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Бой</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-tue" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card reveal">
+        <div class="sched-time">07:30 – 08:30</div>
+        <div class="sched-name">Силовая</div>
+        <div class="sched-trainer">Игорь Петров</div>
+        <div class="sched-meta"><span class="sched-tag">Сила</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+      <div class="sched-card relax reveal">
+        <div class="sched-time">09:00 – 10:00</div>
+        <div class="sched-name">Стретчинг</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Гибкость</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">18:00 – 19:00</div>
+        <div class="sched-name">Табата</div>
+        <div class="sched-trainer">Дмитрий Волков</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Кардио</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">20:00 – 21:00</div>
+        <div class="sched-name">Плавание</div>
+        <div class="sched-trainer">Ольга Рыбина</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Бассейн</span><span class="sched-tag">25м</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-wed" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card relax reveal">
+        <div class="sched-time">06:30 – 07:30</div>
+        <div class="sched-name">Медитация</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Ум</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">09:30 – 10:30</div>
+        <div class="sched-name">TRX</div>
+        <div class="sched-trainer">Мария Громова</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Функцион.</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">19:00 – 20:00</div>
+        <div class="sched-name">Кроссфит</div>
+        <div class="sched-trainer">Игорь Петров</div>
+        <div class="sched-meta"><span class="sched-tag">Сила</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-thu" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card intense reveal">
+        <div class="sched-time">07:00 – 08:00</div>
+        <div class="sched-name">Бокс</div>
+        <div class="sched-trainer">Алексей Цой</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Бой</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+      <div class="sched-card relax reveal">
+        <div class="sched-time">11:00 – 12:00</div>
+        <div class="sched-name">Йога</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Расслабление</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">18:30 – 19:30</div>
+        <div class="sched-name">Зумба</div>
+        <div class="sched-trainer">Наталья Лисова</div>
+        <div class="sched-meta"><span class="sched-tag">Танец</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">20:00 – 21:00</div>
+        <div class="sched-name">HIIT</div>
+        <div class="sched-trainer">Дмитрий Волков</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Кардио</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-fri" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card reveal">
+        <div class="sched-time">08:00 – 09:00</div>
+        <div class="sched-name">Пилатес</div>
+        <div class="sched-trainer">Мария Громова</div>
+        <div class="sched-meta"><span class="sched-tag">Растяжка</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">10:00 – 11:00</div>
+        <div class="sched-name">Кроссфит</div>
+        <div class="sched-trainer">Игорь Петров</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Сила</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+      <div class="sched-card relax reveal">
+        <div class="sched-time">14:00 – 15:00</div>
+        <div class="sched-name">Плавание</div>
+        <div class="sched-trainer">Ольга Рыбина</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Бассейн</span><span class="sched-tag">25м</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">19:30 – 20:30</div>
+        <div class="sched-name">Бокс</div>
+        <div class="sched-trainer">Алексей Цой</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Бой</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-sat" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card reveal">
+        <div class="sched-time">09:00 – 10:30</div>
+        <div class="sched-name">Йога-поток</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Всё тело</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card intense reveal">
+        <div class="sched-time">11:00 – 12:00</div>
+        <div class="sched-name">Силовая</div>
+        <div class="sched-trainer">Дмитрий Волков</div>
+        <div class="sched-meta"><span class="sched-tag t-red">Сила</span><span class="sched-tag">Зал 2</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">13:00 – 14:00</div>
+        <div class="sched-name">Зумба</div>
+        <div class="sched-trainer">Наталья Лисова</div>
+        <div class="sched-meta"><span class="sched-tag">Танец</span><span class="sched-tag">Зал 1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sched-sun" class="sched-panel">
+    <div class="schedule-grid">
+      <div class="sched-card relax reveal">
+        <div class="sched-time">10:00 – 11:00</div>
+        <div class="sched-name">Восстановление</div>
+        <div class="sched-trainer">Анна Соколова</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Релакс</span><span class="sched-tag">Зал 3</span></div>
+      </div>
+      <div class="sched-card reveal">
+        <div class="sched-time">12:00 – 13:00</div>
+        <div class="sched-name">Плавание</div>
+        <div class="sched-trainer">Ольга Рыбина</div>
+        <div class="sched-meta"><span class="sched-tag t-blue">Бассейн</span><span class="sched-tag">25м</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trainers">
+  <div class="section-label">03 — Команда</div>
+  <h2>Наши <em>тренеры</em></h2>
+  <div class="trainers-grid">
+    <div class="trainer-card reveal">
+      <div class="trainer-avatar">🥊</div>
+      <div class="trainer-info">
+        <div class="trainer-name">Алексей Цой</div>
+        <div class="trainer-spec">Бокс / Единоборства</div>
+        <div class="trainer-bio">Мастер спорта по боксу, чемпион России 2017. Специализируется на ударной технике, функциональной подготовке и работе в парах.</div>
+        <div class="trainer-tags">
+          <span class="trainer-tag">Бокс</span>
+          <span class="trainer-tag">Кикбоксинг</span>
+          <span class="trainer-tag">Кондиция</span>
+        </div>
+        <div class="trainer-exp">Опыт: <span>9 лет</span></div>
+      </div>
+    </div>
+    <div class="trainer-card reveal">
+      <div class="trainer-avatar">🧘</div>
+      <div class="trainer-info">
+        <div class="trainer-name">Анна Соколова</div>
+        <div class="trainer-spec">Йога / Медитация</div>
+        <div class="trainer-bio">Сертифицированный инструктор RYT-500. Преподаёт хатха, виньяса и восстановительную йогу. Помогает клиентам найти баланс тела и разума.</div>
+        <div class="trainer-tags">
+          <span class="trainer-tag">Хатха</span>
+          <span class="trainer-tag">Виньяса</span>
+          <span class="trainer-tag">Медитация</span>
+        </div>
+        <div class="trainer-exp">Опыт: <span>11 лет</span></div>
+      </div>
+    </div>
+    <div class="trainer-card reveal">
+      <div class="trainer-avatar">⚡</div>
+      <div class="trainer-info">
+        <div class="trainer-name">Дмитрий Волков</div>
+        <div class="trainer-spec">HIIT / Кроссфит</div>
+        <div class="trainer-bio">Персональный тренер с сертификатом CrossFit L2. Специализируется на высокоинтенсивных тренировках и программах по снижению веса.</div>
+        <div class="trainer-tags">
+          <span class="trainer-tag">CrossFit</span>
+          <span class="trainer-tag">HIIT</span>
+          <span class="trainer-tag">Табата</span>
+        </div>
+        <div class="trainer-exp">Опыт: <span>7 лет</span></div>
+      </div>
+    </div>
+    <div class="trainer-card reveal">
+      <div class="trainer-avatar">🏊</div>
+      <div class="trainer-info">
+        <div class="trainer-name">Ольга Рыбина</div>
+        <div class="trainer-spec">Плавание / Аквафитнес</div>
+        <div class="trainer-bio">КМС по синхронному плаванию. Ведёт занятия для взрослых всех уровней — от новичков до спортсменов. Особый опыт в реабилитационном плавании.</div>
+        <div class="trainer-tags">
+          <span class="trainer-tag">Плавание</span>
+          <span class="trainer-tag">Аквааэробика</span>
+          <span class="trainer-tag">Реабилитация</span>
+        </div>
+        <div class="trainer-exp">Опыт: <span>13 лет</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="section-label">04 — Абонементы</div>
+  <h2>Выберите свой <em>план</em></h2>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-plan">Базовый</div>
+      <div class="price-name">СТАРТ</div>
+      <div class="price-amount">
+        <span class="price-num">2 900</span>
+        <span class="price-cur">₽</span>
+      </div>
+      <div class="price-period">/ месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Тренажёрный зал (6:00 – 22:00)</li>
+        <li>Раздевалки и душ</li>
+        <li>2 групповых занятия в нед.</li>
+        <li class="off">Бассейн</li>
+        <li class="off">Персональный тренер</li>
+        <li class="off">Приложение с программой</li>
+      </ul>
+      <a href="#contact" class="price-btn">Выбрать план</a>
+    </div>
+    <div class="price-card featured reveal">
+      <div class="price-plan">Популярный</div>
+      <div class="price-name">СТАНДАРТ</div>
+      <div class="price-amount">
+        <span class="price-num">4 900</span>
+        <span class="price-cur">₽</span>
+      </div>
+      <div class="price-period">/ месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Тренажёрный зал 24/7</li>
+        <li>Раздевалки, душ, сауна</li>
+        <li>Все групповые занятия</li>
+        <li>Бассейн</li>
+        <li>1 персональная тренировка</li>
+        <li class="off">Приложение с программой</li>
+      </ul>
+      <a href="#contact" class="price-btn">Выбрать план</a>
+    </div>
+    <div class="price-card reveal">
+      <div class="price-plan">Всё включено</div>
+      <div class="price-name">ПРЕМИУМ</div>
+      <div class="price-amount">
+        <span class="price-num">8 900</span>
+        <span class="price-cur">₽</span>
+      </div>
+      <div class="price-period">/ месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Тренажёрный зал 24/7</li>
+        <li>Раздевалки, душ, сауна, хаммам</li>
+        <li>Все групповые занятия</li>
+        <li>Бассейн без ограничений</li>
+        <li>4 персональные тренировки</li>
+        <li>Приложение + план питания</li>
+      </ul>
+      <a href="#contact" class="price-btn">Выбрать план</a>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="section-label">05 — Клуб</div>
+  <h2>Наши <em>залы</em></h2>
+  <div class="gallery-grid">
+    <div class="gallery-item gi-1 span2" data-label="Силовой зал">🏋️</div>
+    <div class="gallery-item gi-2" data-label="Бассейн">🏊</div>
+    <div class="gallery-item gi-3" data-label="Ринг">🥊</div>
+    <div class="gallery-item gi-4" data-label="Зал йоги">🧘</div>
+    <div class="gallery-item gi-5" data-label="Кардио зона">🚴</div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-label">06 — Контакты</div>
+  <h2>Свяжитесь <em>с нами</em></h2>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Адрес</div>
+          <div class="contact-val">Москва, ул. Профсоюзная, 82к2</div>
+          <div class="contact-sub">ст. м. Беляево, 5 мин пешком</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">Телефон</div>
+          <div class="contact-val">+7 (495) 123-45-67</div>
+          <div class="contact-sub">Ежедневно, 08:00 – 22:00</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-val">hello@apexfit.ru</div>
+          <div class="contact-sub">Ответим в течение 2 часов</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-label">Режим работы</div>
+          <div class="contact-val">Пн–Вс: 24 часа в сутки</div>
+          <div class="contact-sub">Ресепшен: 07:00 – 23:00</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input class="form-input" type="text" placeholder="Ваше имя">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон</label>
+          <input class="form-input" type="tel" placeholder="+7 (___) ___-__-__">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="your@email.ru">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Интересует</label>
+        <input class="form-input" type="text" placeholder="Абонемент, персональные тренировки...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Сообщение</label>
+        <textarea class="form-textarea" placeholder="Расскажите о ваших целях..."></textarea>
+      </div>
+      <button class="form-submit" onclick="this.textContent='Отправлено ✓';this.style.background='#333';this.style.color='var(--accent)';setTimeout(()=>{this.textContent='Отправить заявку';this.style.background='';this.style.color='';},3000)">Отправить заявку</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">APEX<span>FIT</span></div>
+  <div class="footer-info">
+    © 2025 APEX FITNESS — Все права защищены<br>
+    Москва, ул. Профсоюзная, 82к2
+  </div>
+</footer>
+
+<script>
+// Mobile Menu Logic
+const burgerBtn = document.getElementById('burgerBtn');
+const navLinks = document.getElementById('navLinks');
+
+burgerBtn.addEventListener('click', () => {
+  burgerBtn.classList.toggle('active');
+  navLinks.classList.toggle('active');
+  document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+});
+
+// Close menu when link clicked
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    burgerBtn.classList.remove('active');
+    navLinks.classList.remove('active');
+    document.body.style.overflow = '';
+  });
+});
+
+// Cursor (Desktop Only)
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursorTrail');
+
+if (window.matchMedia('(pointer: fine)').matches) {
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 6 + 'px';
+    cursor.style.top = e.clientY - 6 + 'px';
+    setTimeout(() => {
+      trail.style.left = e.clientX - 16 + 'px';
+      trail.style.top = e.clientY - 16 + 'px';
+    }, 80);
+  });
+  document.addEventListener('mousedown', () => cursor.style.transform = 'scale(2)');
+  document.addEventListener('mouseup', () => cursor.style.transform = 'scale(1)');
+}
+
+// Schedule tabs
+function switchSched(day, btn) {
+  document.querySelectorAll('.sched-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sched-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  
+  const targetPanel = document.getElementById('sched-' + day);
+  targetPanel.classList.add('active');
+  
+  // Quick fix for mobile reveal interaction inside tabs
+  targetPanel.querySelectorAll('.reveal').forEach((el, i) => {
+    el.classList.add('visible');
+  });
+}
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.05 });
+revealEls.forEach(el => observer.observe(el));
+
+// Active nav (Desktop highlighting)
+const sections = document.querySelectorAll('section[id]');
+const navLinksItems = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinksItems.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+  });
+});
+</script>
+</body>
+</html>
